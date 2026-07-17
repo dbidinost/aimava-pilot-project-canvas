@@ -594,7 +594,7 @@
     try{
       await submitToSheet(data);
       statusMsg.className = 'status ok';
-      statusMsg.textContent = 'Submitted \u2014 check the Google Sheet to confirm it landed.';
+      statusMsg.textContent = 'Submitted. Thanks!';
     }catch(submitErr){
       statusMsg.className = 'status error';
       statusMsg.textContent = 'Could not reach the Google Sheet. Check your connection and try again.';
