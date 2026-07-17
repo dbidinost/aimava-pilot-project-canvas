@@ -202,51 +202,57 @@
   .row.risks .row-label{ background:var(--orange); }
 
   .actions{
-    margin:32px 0 12px;
+    margin:32px 0 4px;
+  }
+
+  .secondary-actions{
     display:flex;
     align-items:center;
-    gap:16px;
+    gap:14px;
     flex-wrap:wrap;
+    margin:14px 0 12px;
+  }
+
+  .action-divider{
+    color:#C7C7BE;
+    font-size:0.82rem;
   }
 
   button{
     font-family:inherit;
     cursor:pointer;
     border:none;
-    border-radius:999px;
-    padding:13px 30px;
-    font-size:0.95rem;
-    font-weight:700;
     transition:transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
   }
 
-  #saveBtn{
+  .btn-primary{
+    display:inline-block;
+    border-radius:999px;
+    padding:14px 36px;
+    font-size:1rem;
+    font-weight:700;
     background:var(--navy);
     color:var(--white);
     box-shadow:0 6px 16px rgba(31,73,125,0.28);
   }
 
-  #saveBtn:hover{ transform:translateY(-1px); box-shadow:0 8px 20px rgba(31,73,125,0.34); }
-  #saveBtn:active{ transform:translateY(0); }
-  #saveBtn:disabled{ opacity:0.6; cursor:not-allowed; transform:none; }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 8px 20px rgba(31,73,125,0.34); }
+  .btn-primary:active{ transform:translateY(0); }
+  .btn-primary:disabled{ opacity:0.6; cursor:not-allowed; transform:none; }
 
-  .btn-sheet{
-    background:var(--teal);
-    color:var(--white);
-    box-shadow:0 6px 16px rgba(75,172,198,0.28);
-  }
-  .btn-sheet:hover{ transform:translateY(-1px); box-shadow:0 8px 20px rgba(75,172,198,0.34); }
-  .btn-sheet:active{ transform:translateY(0); }
-  .btn-sheet:disabled{ opacity:0.6; cursor:not-allowed; transform:none; }
-
-  #resetBtn{
+  .btn-link{
     background:transparent;
-    color:var(--navy);
-    padding:13px 18px;
+    color:var(--body-medium);
+    padding:4px 0;
+    font-size:0.82rem;
     font-weight:700;
     text-decoration:underline;
     text-underline-offset:3px;
+    border-radius:0;
   }
+
+  .btn-link:hover{ color:var(--navy); }
+  .btn-link:disabled{ opacity:0.6; cursor:not-allowed; }
 
   .status{
     font-size:0.88rem;
@@ -257,6 +263,7 @@
 
   .status.error{ color:#B94A3F; font-weight:700; }
   .status.ok{ color:#2E7D5B; font-weight:700; }
+
 
   .footer-note{
     color:var(--body-medium);
@@ -390,12 +397,15 @@
       </section>
 
       <div class="actions">
-        <button type="submit" id="saveBtn">Save &amp; download my canvas</button>
-        <button type="button" id="sheetSubmitBtn" class="btn-sheet">Submit</button>
-        <button type="button" id="resetBtn">Start a new use case</button>
+        <button type="button" id="sheetSubmitBtn" class="btn-primary">Submit</button>
+      </div>
+      <div class="secondary-actions">
+        <button type="submit" id="saveBtn" class="btn-link">Keep a copy for yourself</button>
+        <span class="action-divider">&middot;</span>
+        <button type="button" id="resetBtn" class="btn-link">Start a new use case</button>
       </div>
       <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
-      <p class="footer-note">"Save &amp; download" keeps a copy on your own device. "Submit to Google Sheet" sends your answers to your facilitator's tracker so they can review everyone's canvases after the session &mdash; you can do either, or both.</p>
+      <p class="footer-note">Submit sends your answers to your facilitator's tracker so they can review everyone's canvases after the session. "Keep a copy for yourself" also downloads a personal copy to your device &mdash; it doesn't replace submitting.</p>
 
     </form>
   </div>
@@ -561,7 +571,7 @@
     statusMsg.textContent = 'Downloaded to your device.';
 
     saveBtn.disabled = false;
-    saveBtn.textContent = 'Save & download my canvas';
+    saveBtn.textContent = 'Keep a copy for yourself';
   });
 
   sheetBtn.addEventListener('click', async function(){
@@ -601,6 +611,18 @@
     const process = form.querySelector('textarea[name="process"]');
     const successMetrics = form.querySelector('textarea[name="successMetrics"]');
     const risks = form.querySelector('textarea[name="risks"]');
+
+    const hasUnsavedContent = [
+      useCase.value, problem.value, userField.value,
+      process.value, successMetrics.value, risks.value
+    ].some(function(v){ return v.trim().length > 0; });
+
+    if (hasUnsavedContent){
+      const confirmed = window.confirm(
+        "You haven't saved or submitted this canvas yet. Clear it anyway?"
+      );
+      if (!confirmed) return;
+    }
 
     useCase.value = '';
     problem.value = '';
